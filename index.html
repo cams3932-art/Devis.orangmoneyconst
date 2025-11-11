@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Devis Simple avec Orange Money</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-navbar {
+            background: #34495e;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .form-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: white;
+            font-size: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 8px;
+            height: fit-content;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-info {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #d35400;
+        }
+
+        .btn-orange {
+            background: #ff6600;
+            color: white;
+        }
+
+        .btn-orange:hover {
+            background: #e55c00;
+        }
+
+        .total-section {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: right;
+            margin-top: 15px;
+        }
+
+        .grand-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #27ae60;
+            border-top: 2px solid #34495e;
+            padding-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        /* Styles pour le tableau */
+        .items-table-container {
+            background: white;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .items-table th {
+            background: #34495e;
+            color: white;
+            padding: 8px 6px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .items-table td {
+            padding: 6px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .items-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Modal Orange Money */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .modal-header h2 {
+            color: #ff6600;
+            margin: 0;
+            font-size: 1.3em;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .orange-money-logo {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .orange-money-logo h3 {
+            color: #ff6600;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .payment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group-modal label {
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .payment-summary {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .payment-instructions {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        .payment-instructions h4 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .payment-instructions ol {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .payment-instructions li {
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .account-number {
+            background-color: #ff6600;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 10px 0;
+            letter-spacing: 1px;
+        }
+
+        .payment-status {
+            text-align: center;
+            padding: 15px;
+            display: none;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6600;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                max-width: 95%;
+            }
+            
+            .form-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .form-group {
+                min-width: auto;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-right: 0;
+                margin-top: 8px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .items-table-container {
+                padding: 8px;
+            }
+            
+            .items-table th,
+            .items-table td {
+                padding: 6px 4px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 8px;
+            }
+            
+            h1 {
+                font-size: 1.3em;
+                margin-bottom: 10px;
+            }
+            
+            .form-navbar {
+                padding: 10px;
+            }
+            
+            .form-navbar h2 {
+                font-size: 1.1em;
+                margin-bottom: 10px;
+            }
+            
+            input, select {
+                padding: 6px;
+                font-size: 11px;
+            }
+            
+            .total-section {
+                padding: 12px;
+            }
+            
+            .grand-total {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Application de Devis</h1>
+        
+        <div class="form-navbar">
+            <h2 style="color: white; margin-bottom: 12px; text-align: center; font-size: 1.1em;">Ajouter un Article</h2>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="item-name">Nom de l'article</label>
+                    <input type="text" id="item-name" placeholder="Nom de l'article">
+                </div>
+                <div class="form-group">
+                    <label for="item-price">Prix unitaire</label>
+                    <input type="number" id="item-price" min="0" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="item-currency">Devise</label>
+                    <select id="item-currency">
+                        <option value="GNF">Franc Guinéen (GNF)</option>
+                        <option value="XOF">Franc CFA (XOF)</option>
+                        <option value="EUR">Euro (EUR)</option>
+                        <option value="USD">Dollar US (USD)</option>
+                        <option value="DZD">Dinar Algérien (DZD)</option>
+                        <option value="MAD">Dirham Marocain (MAD)</option>
+                        <option value="TND">Dinar Tunisien (TND)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="item-quantity">Quantité</label>
+                    <input type="number" id="item-quantity" min="1" value="1">
+                </div>
+                <button id="add-item-btn" class="btn btn-primary">Ajouter l'article</button>
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <h2 style="font-size: 1.2em; margin-bottom: 12px; color: #2c3e50;">Devis en cours</h2>
+            <div id="items-container">
+                <div class="empty-state">
+                    <p>Aucun article ajouté</p>
+                    <p>Commencez par ajouter des articles à votre devis</p>
+                </div>
+            </div>
+
+            <div class="total-section">
+                <div class="grand-total">
+                    <span>Total général:</span>
+                    <span id="grand-total">0.00 GNF</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="show-total-btn" class="btn btn-info">Afficher Total</button>
+                <button id="download-pdf" class="btn btn-success">Télécharger PDF</button>
+                <button id="orange-money-btn" class="btn btn-orange">Payer avec Orange Money</button>
+                <button id="reset-invoice" class="btn btn-danger">Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Orange Money -->
+    <div id="orange-money-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Paiement Orange Money</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            
+            <div class="orange-money-logo">
+                <h3>Orange Money</h3>
+            </div>
+            
+            <div class="payment-form" id="payment-form">
+                <div class="payment-summary">
+                    Montant à payer: <span id="payment-amount">0.00</span> GNF
+                </div>
+                
+                <div class="payment-instructions">
+                    <h4>Instructions de paiement:</h4>
+                    <ol>
+                        <li>Ouvrez votre application Orange Money</li>
+                        <li>Sélectionnez l'option "Paiement de marchand"</li>
+                        <li>Entrez le numéro de compte ci-dessous</li>
+                        <li>Confirmez la transaction avec votre code PIN</li>
+                    </ol>
+                </div>
+                
+                <div class="account-number">
+                    Numéro de compte: 0612049515
+                </div>
+                
+                <div class="form-group-modal">
+                    <label for="client-name">Votre nom complet</label>
+                    <input type="text" id="client-name" placeholder="Ex: Jean Dupont" required>
+                </div>
+                
+                <div class="form-group-modal">
+                    <label for="client-phone">Votre numéro de téléphone</label>
+                    <input type="tel" id="client-phone" placeholder="Ex: 621234567" required>
+                </div>
+                
+                <button id="confirm-payment" class="btn btn-orange">J'ai effectué le virement</button>
+            </div>
+            
+            <div class="payment-status" id="payment-status">
+                <div class="loading-spinner"></div>
+                <p>Vérification du paiement en cours...</p>
+            </div>
+            
+            <div class="payment-status" id="payment-success">
+                <div class="success-message">✅ Paiement confirmé!</div>
+                <p>Votre paiement a été vérifié avec succès.</p>
+                <p>Vous recevrez une confirmation par SMS.</p>
+                <button id="close-success" class="btn btn-success" style="margin-top: 10px;">Fermer</button>
+            </div>
+            
+            <div class="payment-status" id="payment-error">
+                <div class="error-message">❌ Paiement non reçu</div>
+                <p id="error-message">Nous n'avons pas encore reçu votre paiement.</p>
+                <p>Veuillez vérifier que le virement a été effectué vers le bon numéro.</p>
+                <button id="retry-payment" class="btn btn-primary" style="margin-top: 10px;">Réessayer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Références aux éléments
+            const addItemBtn = document.getElementById('add-item-btn');
+            const downloadPdfBtn = document.getElementById('download-pdf');
+            const resetInvoiceBtn = document.getElementById('reset-invoice');
+            const showTotalBtn = document.getElementById('show-total-btn');
+            const orangeMoneyBtn = document.getElementById('orange-money-btn');
+            const itemsContainer = document.getElementById('items-container');
+            const grandTotalElement = document.getElementById('grand-total');
+            
+            // Éléments du modal Orange Money
+            const orangeMoneyModal = document.getElementById('orange-money-modal');
+            const closeModalBtn = document.querySelector('.close-btn');
+            const paymentAmountElement = document.getElementById('payment-amount');
+            const clientNameInput = document.getElementById('client-name');
+            const clientPhoneInput = document.getElementById('client-phone');
+            const confirmPaymentBtn = document.getElementById('confirm-payment');
+            const paymentForm = document.getElementById('payment-form');
+            const paymentStatus = document.getElementById('payment-status');
+            const paymentSuccess = document.getElementById('payment-success');
+            const paymentError = document.getElementById('payment-error');
+            const closeSuccessBtn = document.getElementById('close-success');
+            const retryPaymentBtn = document.getElementById('retry-payment');
+            
+            // Champs du formulaire
+            const itemNameInput = document.getElementById('item-name');
+            const itemPriceInput = document.getElementById('item-price');
+            const itemCurrencySelect = document.getElementById('item-currency');
+            const itemQuantityInput = document.getElementById('item-quantity');
+            
+            // Tableau pour stocker les articles
+            let items = [];
+            
+            // Fonction pour formater les devises
+            function getCurrencySymbol(currency) {
+                const symbols = {
+                    'GNF': 'GNF',
+                    'XOF': 'CFA',
+                    'EUR': '€',
+                    'USD': '$',
+                    'DZD': 'DZD',
+                    'MAD': 'MAD',
+                    'TND': 'TND'
+                };
+                return symbols[currency] || currency;
+            }
+            
+            // Fonction pour ajouter un article
+            addItemBtn.addEventListener('click', function() {
+                const name = itemNameInput.value.trim();
+                const price = parseFloat(itemPriceInput.value);
+                const currency = itemCurrencySelect.value;
+                const quantity = parseInt(itemQuantityInput.value);
+                
+                // Validation
+                if (!name) {
+                    alert('Veuillez saisir le nom de l\'article');
+                    itemNameInput.focus();
+                    return;
+                }
+                
+                if (isNaN(price) || price <= 0) {
+                    alert('Veuillez saisir un prix valide');
+                    itemPriceInput.focus();
+                    return;
+                }
+                
+                if (isNaN(quantity) || quantity <= 0) {
+                    alert('Veuillez saisir une quantité valide');
+                    itemQuantityInput.focus();
+                    return;
+                }
+                
+                // Calcul du total
+                const total = price * quantity;
+                
+                // Ajouter l'article
+                const item = {
+                    id: Date.now(),
+                    name,
+                    price,
+                    currency,
+                    quantity,
+                    total
+                };
+                
+                items.push(item);
+                updateItemsDisplay();
+                
+                // Réinitialiser les champs
+                itemNameInput.value = '';
+                itemPriceInput.value = '';
+                itemCurrencySelect.value = 'GNF';
+                itemQuantityInput.value = '1';
+                itemNameInput.focus();
+            });
+            
+            // Fonction pour supprimer un article
+            function removeItem(id) {
+                items = items.filter(item => item.id !== id);
+                updateItemsDisplay();
+            }
+            
+            // Fonction pour mettre à jour l'affichage
+            function updateItemsDisplay() {
+                itemsContainer.innerHTML = '';
+                
+                if (items.length === 0) {
+                    itemsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <p>Aucun article ajouté</p>
+                            <p>Commencez par ajouter des articles à votre devis</p>
+                        </div>
+                    `;
+                } else {
+                    const tableContainer = document.createElement('div');
+                    tableContainer.className = 'items-table-container';
+                    
+                    const table = document.createElement('table');
+                    table.className = 'items-table';
+                    
+                    // En-tête du tableau
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th class="text-left">Nom</th>
+                                <th class="text-right">Prix U.</th>
+                                <th class="text-center">Qté</th>
+                                <th class="text-right">Total</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${items.map(item => `
+                                <tr>
+                                    <td class="text-left">${item.name}</td>
+                                    <td class="text-right">${formatNumber(item.price)} ${getCurrencySymbol(item.currency)}</td>
+                                    <td class="text-center">${item.quantity}</td>
+                                    <td class="text-right">${formatNumber(item.total)} ${getCurrencySymbol(item.currency)}</td>
+                                    <td class="text-center">
+                                        <button class="delete-btn" onclick="removeItem(${item.id})">Supprimer</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    `;
+                    
+                    tableContainer.appendChild(table);
+                    itemsContainer.appendChild(tableContainer);
+                }
+                
+                updateTotals();
+            }
+            
+            // Fonction pour formater les nombres
+            function formatNumber(amount) {
+                return new Intl.NumberFormat('fr-FR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(amount);
+            }
+            
+            // Fonction pour formater les montants (avec "GNF")
+            function formatCurrency(amount) {
+                return formatNumber(amount) + ' GNF';
+            }
+            
+            // Fonction pour mettre à jour les totaux
+            function updateTotals() {
+                // Taux de change (approximatifs)
+                const exchangeRates = {
+                    'GNF': 1,
+                    'XOF': 0.0015, // 1 XOF = 0.0015 GNF (approximatif)
+                    'EUR': 11500,  // 1 EUR = 11500 GNF (approximatif)
+                    'USD': 10500,  // 1 USD = 10500 GNF (approximatif)
+                    'DZD': 78,     // 1 DZD = 78 GNF (approximatif)
+                    'MAD': 1050,   // 1 MAD = 1050 GNF (approximatif)
+                    'TND': 3500    // 1 TND = 3500 GNF (approximatif)
+                };
+                
+                // Fonction pour convertir en GNF
+                function convertToGNF(amount, currency) {
+                    return amount * exchangeRates[currency];
+                }
+                
+                // Calculer le total en GNF
+                let grandTotalGNF = 0;
+                items.forEach(item => {
+                    const totalInGNF = convertToGNF(item.total, item.currency);
+                    grandTotalGNF += totalInGNF;
+                });
+                
+                grandTotalElement.textContent = formatCurrency(grandTotalGNF);
+            }
+            
+            // Fonction pour afficher le total dans une alerte formatée comme le PDF
+            showTotalBtn.addEventListener('click', function() {
+                if (items.length === 0) {
+                    alert('Aucun article ajouté au devis.');
+                    return;
+                }
+                
+                // Taux de change (approximatifs)
+                const exchangeRates = {
+                    'GNF': 1,
+                    'XOF': 0.0015,
+                    'EUR': 11500,
+                    'USD': 10500,
+                    'DZD': 78,
+                    'MAD': 1050,
+                    'TND': 3500
+                };
+                
+                function convertToGNF(amount, currency) {
+                    return amount * exchangeRates[currency];
+                }
+                
+                // Calculer le total en GNF
+                let grandTotalGNF = 0;
+                items.forEach(item => {
+                    const totalInGNF = convertToGNF(item.total, item.currency);
+                    grandTotalGNF += totalInGNF;
+                });
+                
+                // Créer une fenêtre modale personnalisée pour afficher le devis comme dans le PDF
+                const modal = document.createElement('div');
+                modal.style.position = 'fixed';
+                modal.style.top = '0';
+                modal.style.left = '0';
+                modal.style.width = '100%';
+                modal.style.height = '100%';
+                modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+                modal.style.display = 'flex';
+                modal.style.justifyContent = 'center';
+                modal.style.alignItems = 'center';
+                modal.style.zIndex = '1000';
+                
+                const content = document.createElement('div');
+                content.style.backgroundColor = 'white';
+                content.style.padding = '15px';
+                content.style.borderRadius = '8px';
+                content.style.maxWidth = '400px';
+                content.style.width = '90%';
+                content.style.maxHeight = '70vh';
+                content.style.overflowY = 'auto';
+                content.style.fontSize = '12px';
+                
+                // Titre
+                const title = document.createElement('h2');
+                title.textContent = 'DEVIS';
+                title.style.textAlign = 'center';
+                title.style.marginBottom = '15px';
+                title.style.color = '#2c3e50';
+                title.style.fontSize = '1.3em';
+                
+                // Date
+                const today = new Date();
+                const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+                const date = document.createElement('p');
+                date.textContent = `Date: ${dateStr}`;
+                date.style.marginBottom = '15px';
+                
+                // Tableau
+                const table = document.createElement('table');
+                table.style.width = '100%';
+                table.style.borderCollapse = 'collapse';
+                table.style.marginBottom = '15px';
+                table.style.fontSize = '11px';
+                
+                // En-tête du tableau
+                const thead = document.createElement('thead');
+                thead.innerHTML = `
+                    <tr style="background-color: #34495e; color: white;">
+                        <th style="padding: 6px; text-align: left;">Nom</th>
+                        <th style="padding: 6px; text-align: right;">Prix U.</th>
+                        <th style="padding: 6px; text-align: center;">Qté</th>
+                        <th style="padding: 6px; text-align: right;">Total</th>
+                    </tr>
+                `;
+                
+                // Corps du tableau
+                const tbody = document.createElement('tbody');
+                items.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.style.borderBottom = '1px solid #ecf0f1';
+                    row.innerHTML = `
+                        <td style="padding: 5px;">${item.name}</td>
+                        <td style="padding: 5px; text-align: right;">${formatNumber(item.price)} ${getCurrencySymbol(item.currency)}</td>
+                        <td style="padding: 5px; text-align: center;">${item.quantity}</td>
+                        <td style="padding: 5px; text-align: right;">${formatNumber(item.total)} ${getCurrencySymbol(item.currency)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                table.appendChild(thead);
+                table.appendChild(tbody);
+                
+                // Total
+                const totalDiv = document.createElement('div');
+                totalDiv.style.textAlign = 'right';
+                totalDiv.style.marginTop = '15px';
+                totalDiv.style.paddingTop = '8px';
+                totalDiv.style.borderTop = '2px solid #34495e';
+                totalDiv.style.fontSize = '14px';
+                totalDiv.style.fontWeight = 'bold';
+                totalDiv.innerHTML = `Total: ${formatCurrency(grandTotalGNF)}`;
+                
+                // Bouton de fermeture
+                const closeBtn = document.createElement('button');
+                closeBtn.textContent = 'Fermer';
+                closeBtn.style.marginTop = '15px';
+                closeBtn.style.padding = '6px 12px';
+                closeBtn.style.backgroundColor = '#3498db';
+                closeBtn.style.color = 'white';
+                closeBtn.style.border = 'none';
+                closeBtn.style.borderRadius = '4px';
+                closeBtn.style.cursor = 'pointer';
+                closeBtn.style.width = '100%';
+                closeBtn.style.fontSize = '12px';
+                
+                closeBtn.addEventListener('click', function() {
+                    document.body.removeChild(modal);
+                });
+                
+                // Assemblage
+                content.appendChild(title);
+                content.appendChild(date);
+                content.appendChild(table);
+                content.appendChild(totalDiv);
+                content.appendChild(closeBtn);
+                modal.appendChild(content);
+                
+                document.body.appendChild(modal);
+                
+                // Fermer en cliquant en dehors
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        document.body.removeChild(modal);
+                    }
+                });
+            });
+            
+            // Fonction pour réinitialiser
+            resetInvoiceBtn.addEventListener('click', function() {
+                if (confirm('Êtes-vous sûr de vouloir réinitialiser le devis ?')) {
+                    items = [];
+                    updateItemsDisplay();
+                }
+            });
+            
+            // Fonction pour générer le PDF
+            downloadPdfBtn.addEventListener('click', function() {
+                if (items.length === 0) {
+                    alert('Veuillez ajouter au moins un article avant de télécharger le devis.');
+                    return;
+                }
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Taux de change (approximatifs)
+                const exchangeRates = {
+                    'GNF': 1,
+                    'XOF': 0.0015,
+                    'EUR': 11500,
+                    'USD': 10500,
+                    'DZD': 78,
+                    'MAD': 1050,
+                    'TND': 3500
+                };
+                
+                function convertToGNF(amount, currency) {
+                    return amount * exchangeRates[currency];
+                }
+                
+                // Calculer le total en GNF
+                let grandTotalGNF = 0;
+                items.forEach(item => {
+                    const totalInGNF = convertToGNF(item.total, item.currency);
+                    grandTotalGNF += totalInGNF;
+                });
+                
+                // Titre
+                doc.setFontSize(16);
+                doc.text('DEVIS', 105, 15, { align: 'center' });
+                
+                // Date
+                const today = new Date();
+                const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+                doc.setFontSize(10);
+                doc.text(`Date: ${dateStr}`, 15, 30);
+                
+                // En-tête du tableau
+                let yPosition = 45;
+                doc.setFillColor(52, 73, 94);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(15, yPosition, 180, 8, 'F');
+                doc.text('Nom', 17, yPosition + 5);
+                doc.text('Prix U.', 80, yPosition + 5);
+                doc.text('Qté', 130, yPosition + 5);
+                doc.text('Total', 170, yPosition + 5);
+                
+                // Articles
+                doc.setTextColor(0, 0, 0);
+                yPosition += 8;
+                
+                items.forEach(item => {
+                    if (yPosition > 270) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    
+                    doc.text(item.name, 17, yPosition + 5);
+                    doc.text(`${formatNumber(item.price)} ${getCurrencySymbol(item.currency)}`, 80, yPosition + 5);
+                    doc.text(item.quantity.toString(), 130, yPosition + 5);
+                    doc.text(`${formatNumber(item.total)} ${getCurrencySymbol(item.currency)}`, 170, yPosition + 5);
+                    
+                    yPosition += 8;
+                });
+                
+                // Total
+                yPosition += 8;
+                doc.setFontSize(12);
+                doc.text(`Total: ${formatNumber(grandTotalGNF)} GNF`, 150, yPosition);
+                
+                // Informations de paiement Orange Money
+                yPosition += 15;
+                doc.setFontSize(10);
+                doc.setTextColor(255, 102, 0);
+                doc.text('Paiement Orange Money:', 15, yPosition);
+                doc.setTextColor(0, 0, 0);
+                doc.text('Numéro: 0612049515', 15, yPosition + 7);
+                
+                // Télécharger
+                doc.save('devis.pdf');
+            });
+            
+            // Gestion du paiement Orange Money
+            orangeMoneyBtn.addEventListener('click', function() {
+                if (items.length === 0) {
+                    alert('Veuillez ajouter au moins un article avant de procéder au paiement.');
+                    return;
+                }
+                
+                // Taux de change (approximatifs)
+                const exchangeRates = {
+                    'GNF': 1,
+                    'XOF': 0.0015,
+                    'EUR': 11500,
+                    'USD': 10500,
+                    'DZD': 78,
+                    'MAD': 1050,
+                    'TND': 3500
+                };
+                
+                function convertToGNF(amount, currency) {
+                    return amount * exchangeRates[currency];
+                }
+                
+                // Calculer le total en GNF
+                let grandTotalGNF = 0;
+                items.forEach(item => {
+                    const totalInGNF = convertToGNF(item.total, item.currency);
+                    grandTotalGNF += totalInGNF;
+                });
+                
+                paymentAmountElement.textContent = formatNumber(grandTotalGNF);
+                
+                // Réinitialiser le formulaire
+                clientNameInput.value = '';
+                clientPhoneInput.value = '';
+                
+                // Afficher le formulaire et cacher les autres états
+                paymentForm.style.display = 'flex';
+                paymentStatus.style.display = 'none';
+                paymentSuccess.style.display = 'none';
+                paymentError.style.display = 'none';
+                
+                // Afficher le modal
+                orangeMoneyModal.style.display = 'flex';
+            });
+            
+            // Fermer le modal
+            closeModalBtn.addEventListener('click', function() {
+                orangeMoneyModal.style.display = 'none';
+            });
+            
+            // Fermer le modal en cliquant à l'extérieur
+            window.addEventListener('click', function(event) {
+                if (event.target === orangeMoneyModal) {
+                    orangeMoneyModal.style.display = 'none';
+                }
+            });
+            
+            // Confirmer le paiement
+            confirmPaymentBtn.addEventListener('click', function() {
+                const clientName = clientNameInput.value.trim();
+                const clientPhone = clientPhoneInput.value.trim();
+                
+                // Validation
+                if (!clientName) {
+                    alert('Veuillez saisir votre nom complet');
+                    clientNameInput.focus();
+                    return;
+                }
+                
+                if (!clientPhone) {
+                    alert('Veuillez saisir votre numéro de téléphone');
+                    clientPhoneInput.focus();
+                    return;
+                }
+                
+                if (!/^(6|7)\d{7}$/.test(clientPhone)) {
+                    alert('Veuillez saisir un numéro de téléphone valide (8 chiffres commençant par 6 ou 7)');
+                    clientPhoneInput.focus();
+                    return;
+                }
+                
+                // Simuler la vérification du paiement
+                paymentForm.style.display = 'none';
+                paymentStatus.style.display = 'block';
+                
+                // Simuler un délai de vérification
+                setTimeout(function() {
+                    paymentStatus.style.display = 'none';
+                    
+                    // Simuler une vérification de paiement aléatoire (pour la démonstration)
+                    const isPaymentReceived = Math.random() > 0.5; // 50% de chance que le paiement soit reçu
+                    
+                    if (isPaymentReceived) {
+                        paymentSuccess.style.display = 'block';
+                    } else {
+                        paymentError.style.display = 'block';
+                    }
+                }, 3000);
+            });
+            
+            // Fermer après succès
+            closeSuccessBtn.addEventListener('click', function() {
+                orangeMoneyModal.style.display = 'none';
+            });
+            
+            // Réessayer après échec
+            retryPaymentBtn.addEventListener('click', function() {
+                paymentError.style.display = 'none';
+                paymentForm.style.display = 'flex';
+            });
+            
+            // Exposer la fonction removeItem globalement pour les boutons
+            window.removeItem = removeItem;
+            
+            // Permettre l'ajout avec la touche Entrée
+            const inputs = [itemNameInput, itemPriceInput, itemQuantityInput];
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        addItemBtn.click();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
